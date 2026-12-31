@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Priorité Code</title>
-<meta name="description" content="Application pour réviser le code de la route français (permis B). On répond à des questions corrigées par thème, on passe un examen blanc chronométré de 40 questions, on reprend ses erreurs et on apprend les panneaux. Fond bleu autoroute et panneaux dessinés. Aussi appelée quiz permis, test ETG, code de la route.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Application pour réviser le code de la route français (permis B). Un coach propose la prochaine étape : fiches de cours illustrées, séries corrigées par thème, examen blanc chronométré de 40 questions, reprise des erreurs, panneaux et suivi des progrès. Mises en situation dessinées depuis le volant, interface bleue. Aussi appelée quiz permis, test ETG, code de la route.">
+<meta name="description" content="Révise le code de la route : fiches illustrées, séries corrigées, examens blancs et suivi de tes progrès.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a4fae">
+<link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><div class="in"><a class="logo" href="#accueil">Priorité Code</a><nav aria-label="Principal"><a href="#accueil">Réviser</a><a href="#panneaux">Panneaux</a></nav></div></header>
-<main id="app"></main>
-<footer><div class="in"><p>Questions d’entraînement originales, sans lien avec les questions officielles de l’examen. Ta progression reste dans ce navigateur.</p><button id="raz">Effacer ma progression</button></div></footer>
-<script src="questions.js"></script><script src="visuels.js"></script><script src="app.js"></script>
+<header><a class="logo" href="#accueil"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 95 50 50 95 5 50Z" fill="#fff" stroke="#c4ccd6" stroke-width="3"/><path d="M50 19 81 50 50 81 19 50Z" fill="#ffc400"/><path d="m37 50 9 10 18-20" fill="none" stroke="#10213a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>Priorité Code</a><nav aria-label="Principal"></nav></header>
+<main><div id="app"></div><footer>Questions d’entraînement originales, sans lien avec les questions officielles de l’examen. Ta progression reste dans ce navigateur.</footer></main>
+<script src="questions.js"></script><script src="questions2.js"></script><script src="visuels.js"></script><script src="vues.js"></script><script src="cours.js"></script><script src="app.js"></script>
 </body></html>

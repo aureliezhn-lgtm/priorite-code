@@ -121,4 +121,6 @@ const QUESTIONS = [
 {id:'E6',t:'E',q:'La climatisation :',r:['*Augmente la consommation','N’a aucun effet sur la consommation'],e:'Je l’utilise avec modération, et j’aère d’abord l’habitacle quand il a chauffé au soleil.'},
 {id:'E7',t:'E',q:'Sur les petits trajets urbains, un moteur thermique froid :',r:['*Consomme davantage','*Pollue davantage','Est plus économe'],e:'Moteur et catalyseur froids fonctionnent mal pendant les premiers kilomètres. Marcher ou pédaler est alors préférable.'}
 ];
-QUESTIONS.forEach(q => { q.b = q.r.flatMap((x, i) => x[0] === '*' ? [i] : []); q.r = q.r.map(x => x.replace(/^\*/, '')); });
+const preparer = q => { q.b = q.r.flatMap((x, i) => x[0] === '*' ? [i] : []); q.r = q.r.map(x => x.replace(/^\*/, '')); return q; };
+QUESTIONS.forEach(preparer);
+const ajouter = l => QUESTIONS.push(...l.map(preparer));
