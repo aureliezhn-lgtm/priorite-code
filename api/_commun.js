@@ -14,7 +14,6 @@ CREATE INDEX IF NOT EXISTS pc_essais_i ON pc_essais (cle, quand);`;
 export class Refus extends Error { constructor(code, message) { super(message); this.code = code; } }
 export async function sql(q, p = []) {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (!url) throw new Refus(503, 'Les comptes ne sont pas encore activés.');
   if (!pool) { pool = new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 }); pool.on('error', () => {}); }
   prete ??= pool.query(TABLES).catch(e => { prete = null; throw e; });
   await prete;
@@ -62,6 +61,7 @@ export async function corps(req, max = 20000) {
 export const route = f => async (req, res) => {
   const rep = (code, o) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(o)); };
   try {
+    if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) throw new Refus(503, 'Les comptes ne sont pas encore activés.');
     if (req.method !== 'GET') { let h; try { h = new URL(req.headers.origin).host; } catch {} if (h !== req.headers.host) throw new Refus(403, 'Origine refusée.'); }
     rep(200, await f(req, res));
   } catch (e) {
