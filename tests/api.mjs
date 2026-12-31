@@ -1,0 +1,25 @@
+// Vérifie comptes, limites et synchronisation. Usage : BASE=http://localhost:3000 node tests/api.mjs
+const B = process.env.BASE || 'http://localhost:3000'; let ko = 0;
+const t = (n, c) => { console.log(c ? 'ok ' : 'KO ', n); if (!c) ko++; };
+const client = () => { let ck = ''; return async (p, m = 'GET', b, h = {}) => { const r = await fetch(B + '/api/' + p, { method: m, headers: { ...(m !== 'GET' ? { origin: B, 'content-type': 'application/json' } : {}), cookie: ck, ...h }, body: b && JSON.stringify(b) }); const s = r.headers.get('set-cookie'); if (s) ck = s.split(';')[0]; return { c: r.status, d: await r.json(), s }; }; };
+const e = `t${Date.now()}@exemple.test`, mdp = 'motdepasse-solide', A = client(), C = client(), D = client();
+t('invité refusé', (await A('compte')).c === 401);
+t('mot de passe court refusé', (await A('compte', 'POST', { action: 'inscription', email: e, mdp: 'court', age: true })).c === 400);
+t('âge non confirmé refusé', (await A('compte', 'POST', { action: 'inscription', email: e, mdp })).c === 400);
+t('origine étrangère refusée', (await A('compte', 'POST', { action: 'connexion' }, { origin: 'https://ailleurs.test' })).c === 403);
+const i = await A('compte', 'POST', { action: 'inscription', email: e.toUpperCase(), mdp, age: true });
+t('inscription', i.c === 200 && i.d.email === e && /^(\w{4}-){3}\w{4}$/.test(i.d.secours)); t('cookie HttpOnly', /HttpOnly; SameSite=Lax/.test(i.s));
+t('doublon refusé', (await C('compte', 'POST', { action: 'inscription', email: e, mdp, age: true })).c === 409);
+t('mauvais mot de passe', (await C('compte', 'POST', { action: 'connexion', email: e, mdp: 'x' })).c === 401);
+t('connexion 2e appareil', (await C('compte', 'POST', { action: 'connexion', email: e, mdp })).c === 200);
+const id = i.d.id, put = (X, version, x, c = id) => X('progression', 'PUT', { compte: c, version, donnees: { x } });
+t('écriture', (await put(A, 0, 1)).d.version === 1); t('conflit détecté', (await put(C, 0, 2)).c === 409); t('lecture', (await C('progression')).d.donnees.x === 1);
+const e2 = 'b' + e, j = await D('compte', 'POST', { action: 'inscription', email: e2, mdp, age: true });
+t('comptes séparés', Object.keys((await D('progression')).d.donnees).length === 0); t('écriture chez un autre refusée', (await put(D, 1, 9)).c === 401);
+t('changement de mot de passe', (await A('compte', 'POST', { action: 'motdepasse', mdp, nouveau: mdp + '2' })).c === 200); t('autres appareils déconnectés', (await C('compte')).c === 401); t('appareil courant connecté', (await A('compte')).c === 200);
+const s = await C('compte', 'POST', { action: 'secours', email: e, code: i.d.secours.toLowerCase(), mdp: mdp + '3' }); t('code de secours', s.c === 200 && s.d.secours !== i.d.secours);
+t('code déjà utilisé refusé', (await A('compte', 'POST', { action: 'secours', email: e, code: i.d.secours, mdp })).c === 401);
+t('suppression sans mot de passe refusée', (await C('compte', 'POST', { action: 'suppression', mdp: 'non' })).c === 403);
+t('suppression', (await C('compte', 'POST', { action: 'suppression', mdp: mdp + '3' })).c === 200); t('compte supprimé', (await C('compte', 'POST', { action: 'connexion', email: e, mdp: mdp + '3' })).c === 401);
+let der; for (let k = 0; k < 12; k++) der = await client()('compte', 'POST', { action: 'connexion', email: e2, mdp: 'faux' }); t('essais limités', der.c === 429);
+await D('compte', 'POST', { action: 'suppression', mdp }); process.exit(ko ? 1 : 0);
